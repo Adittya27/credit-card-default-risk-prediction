@@ -1,0 +1,5 @@
+outs:
+- md5: 817406455b1cabf4ca63890159905d54
+  size: 3386491
+  hash: md5
+  path: Credit Card Defaulter Prediction.csv
