@@ -20,9 +20,9 @@ mlflow.db-*
 data/processed/
 
 # Trained models
-models/
-*.pkl
-*.joblib
+models/*
+!models/model.pkl
+!models/selected_features.pkl
 
 # Logs
 logs/
