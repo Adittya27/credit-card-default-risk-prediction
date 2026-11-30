@@ -9,12 +9,14 @@ from src.predict import predict
 from src.logger import log_prediction
 from src.monitoring import detect_drift
 
+
 # Page Configuration
 st.set_page_config(
     page_title="Credit Card MLOps Platform",
     page_icon="💳",
     layout="wide"
 )
+
 
 # Sidebar
 with st.sidebar:
@@ -33,7 +35,7 @@ with st.sidebar:
 
     col1, col2 = st.columns(2)
 
-    col1.metric("Val PR-AUC", "56.72%")
+    col1.metric("Val Avg. Precision", "56.72%")
     col2.metric("Features", "15")
 
     model_size = os.path.getsize("models/model.pkl") / (1024 ** 2)
@@ -91,6 +93,8 @@ with tab1:
         "Provide customer financial details to estimate "
         "the probability of credit card default."
     )
+
+    st.info("Use synthetic customer details for this demonstration.")
 
     st.subheader("Customer Information")
 
@@ -183,32 +187,39 @@ with tab1:
 
         st.session_state["prediction"] = int(prediction[0])
         st.session_state["probability"] = float(probability[0])
+        st.session_state["customer_data"] = customer_data.copy()
 
         st.rerun()
 
+    # Prediction Results
     if "prediction" in st.session_state:
 
         st.divider()
 
         st.subheader("Prediction Results")
 
-        col1, col2 = st.columns(2)
+        if st.session_state["customer_data"] != customer_data:
+            st.info("Inputs changed. Click Predict Default Risk to update the result.")
 
-        with col1:
+        else:
 
-            if st.session_state["prediction"] == 1:
-                st.error("Predicted Status: Default")
-            else:
-                st.success("Predicted Status: Non-Default")
+            col1, col2 = st.columns(2)
 
-        with col2:
+            with col1:
 
-            st.metric(
-                "Estimated Default Probability",
-                f"{st.session_state['probability'] * 100:.2f}%"
-            )
+                if st.session_state["prediction"] == 1:
+                    st.error("Predicted Status: Default")
+                else:
+                    st.success("Predicted Status: Non-Default")
 
-        st.progress(st.session_state["probability"])
+            with col2:
+
+                st.metric(
+                    "Estimated Default Probability",
+                    f"{st.session_state['probability'] * 100:.2f}%"
+                )
+
+            st.progress(st.session_state["probability"])
 
     st.caption(
         "Educational project. Not intended for real lending decisions."
@@ -225,85 +236,44 @@ with tab2:
         "and final model evaluation results."
     )
 
-    st.subheader("Baseline Model Comparison")
+    reports = {
+        "Baseline Model Comparison":
+            "reports/model_comparison.csv",
 
-    if os.path.exists("reports/model_comparison.csv"):
+        "Hyperparameter Optimization Comparison":
+            "reports/optimization_comparison.csv",
 
-        comparison = pd.read_csv(
-            "reports/model_comparison.csv"
-        )
+        "Feature Selection Comparison":
+            "reports/feature_selection_comparison.csv",
 
-        st.dataframe(
-            comparison.round(4),
-            hide_index=True
-        )
+        "Final Model Evaluation":
+            "reports/final_model_evaluation.csv",
 
-    else:
-        st.info("Baseline comparison report unavailable.")
+        "Validation vs Test Performance":
+            "reports/validation_test_comparison.csv",
 
-    st.subheader("Optimized Model Comparison")
-
-    if os.path.exists("reports/optimized_model_comparison.csv"):
-
-        optimized = pd.read_csv(
-            "reports/optimized_model_comparison.csv"
-        )
-
-        st.dataframe(
-            optimized.round(4),
-            hide_index=True
-        )
-
-    else:
-        st.info("Optimization report unavailable.")
-
-    st.subheader("Feature Selection Comparison")
-
-    if os.path.exists("reports/feature_selection_comparison.csv"):
-
-        selection = pd.read_csv(
-            "reports/feature_selection_comparison.csv"
-        )
-
-        st.dataframe(
-            selection.round(4),
-            hide_index=True
-        )
-
-    else:
-        st.info("Feature selection report unavailable.")
-
-    st.subheader("Final Model Evaluation")
-
-    if os.path.exists("reports/final_model_evaluation.csv"):
-
-        evaluation = pd.read_csv(
-            "reports/final_model_evaluation.csv"
-        )
-
-        st.dataframe(
-            evaluation.round(4),
-            hide_index=True
-        )
-
-    else:
-        st.info("Final evaluation report unavailable.")
-
-    st.subheader("Feature Importance")
-
-    if os.path.exists("reports/feature_importance.csv"):
-
-        importance = pd.read_csv(
+        "Feature Importance":
             "reports/feature_importance.csv"
-        )
+    }
 
-        st.dataframe(
-            importance.round(4),
-            hide_index=True
-        )
+    for title, file_path in reports.items():
 
-    else:
-        st.info("Feature importance report unavailable.")
+        st.subheader(title)
+
+        if os.path.exists(file_path):
+
+            report = pd.read_csv(file_path)
+
+            st.dataframe(
+                report.round(4),
+                hide_index=True
+            )
+
+        else:
+
+            st.info("Report unavailable.")
+
+        st.divider()
 
 
 # TAB 3 - DATA DRIFT AND MONITORING
@@ -317,7 +287,10 @@ with tab3:
         "(KS) two-sample test."
     )
 
+    # Drift Check
     if st.button("Run Drift Check", type="primary"):
+
+        st.session_state.pop("drift_report", None)
 
         if not os.path.exists("logs/predictions.csv"):
 
@@ -328,14 +301,18 @@ with tab3:
 
         elif not os.path.exists("data/processed/train.csv"):
 
-            st.warning("Reference training dataset unavailable.")
+            st.warning(
+                "Reference training dataset unavailable."
+            )
 
         else:
 
             report = detect_drift()
 
             st.session_state["drift_report"] = report
+            st.session_state["drift_prediction_count"] = prediction_count
 
+    # Drift Results
     if "drift_report" in st.session_state:
 
         report = st.session_state["drift_report"]
@@ -343,8 +320,8 @@ with tab3:
         col1, col2, col3 = st.columns(3)
 
         col1.metric(
-            "Logged Inferences",
-            prediction_count
+            "Analyzed Inferences",
+            st.session_state["drift_prediction_count"]
         )
 
         col2.metric(

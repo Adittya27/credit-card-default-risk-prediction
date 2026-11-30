@@ -1,0 +1,25 @@
+venv/
+.git/
+.dvc/
+.vscode/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+data/
+notebooks/
+COPY reports/ reports/
+logs/
+
+mlruns/
+mlartifacts/
+mlflow.db
+mlflow.db-*
+
+models/*
+!models/model.pkl
+!models/selected_features.pkl
+
+.env
+.env.*
