@@ -19,6 +19,8 @@ mlflow.db-*
 models/*
 !models/model.pkl
 !models/selected_features.pkl
+!models/reference_data.csv
 
 .env
 .env.*
+

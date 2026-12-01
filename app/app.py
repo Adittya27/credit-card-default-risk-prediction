@@ -299,7 +299,7 @@ with tab3:
                 "Submit predictions using the Live Inference tab."
             )
 
-        elif not os.path.exists("data/processed/train.csv"):
+        elif not os.path.exists("models/reference_data.csv"):
 
             st.warning(
                 "Reference training dataset unavailable."

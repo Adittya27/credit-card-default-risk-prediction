@@ -23,7 +23,7 @@ data/processed/
 models/*
 !models/model.pkl
 !models/selected_features.pkl
-
+!models/reference_data.csv
 # Logs
 logs/
 *.log

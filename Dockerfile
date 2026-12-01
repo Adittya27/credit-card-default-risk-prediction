@@ -10,8 +10,10 @@ COPY app/ app/
 COPY src/ src/
 COPY .streamlit/ .streamlit/
 COPY reports/ reports/
+
 COPY models/model.pkl models/model.pkl
 COPY models/selected_features.pkl models/selected_features.pkl
+COPY models/reference_data.csv models/reference_data.csv
 
 RUN mkdir -p logs reports
 

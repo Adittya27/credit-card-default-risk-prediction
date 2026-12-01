@@ -5,10 +5,10 @@ from src.preprocessing import preprocess_data
 
 def detect_drift():
 
-    reference_data = pd.read_csv("data/processed/train.csv")
+    reference_data = pd.read_csv("models/reference_data.csv")
+
     production_data = pd.read_csv("logs/predictions.csv")
 
-    reference_data = preprocess_data(reference_data)
     production_data = preprocess_data(production_data)
 
     drift_results = []
@@ -29,7 +29,10 @@ def detect_drift():
 
     drift_report = pd.DataFrame(drift_results)
 
-    drift_report.to_csv("reports/data_drift_report.csv", index=False)
+    drift_report.to_csv(
+        "reports/data_drift_report.csv",
+        index=False
+    )
 
     return drift_report
 
@@ -41,4 +44,5 @@ if __name__ == "__main__":
     print(report.round(4).to_string(index=False))
 
     print("\nTotal Features:", len(report))
+
     print("Drifted Features:", report["drift_detected"].sum())
